@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "tts-zalo",
+  "main": "src/tts/server.js",
+  "compatibility_date": "2026-12-01",
+  // Bundles the browser client into public/dist/client.{js,css} (the path the
+  // HTML pages load) before dev/deploy, and again whenever src/ changes.
+  "build": {
+    "command": "npm run build:client:tts",
+    "watch_dir": "src"
+  },
+  "assets": {
+    "directory": "public",
+    "binding": "ASSETS"
+  },
+  // The binding must be called "Main": PartySocket connects to
+  // /parties/main/<room>, which routePartykitRequest maps to this binding.
+  "durable_objects": {
+    "bindings": [{ "name": "Main", "class_name": "Main" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Main"] }],
+  "observability": { "enabled": true }
+}

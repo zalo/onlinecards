@@ -1,0 +1,146 @@
+/* TTS Client Styles */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { overflow: hidden; font-family: 'Outfit', system-ui, sans-serif; background: #070d09; }
+canvas { display: block; }
+
+.tts-controls {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: 10;
+}
+
+.tts-btn {
+  padding: 8px 16px;
+  background: rgba(10, 30, 15, 0.8);
+  border: 1px solid rgba(200, 168, 78, 0.4);
+  border-radius: 6px;
+  color: #f5ead6;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+  backdrop-filter: blur(8px);
+}
+.tts-btn:hover {
+  background: rgba(200, 168, 78, 0.2);
+  border-color: rgba(200, 168, 78, 0.7);
+}
+
+.tts-players {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  background: rgba(10, 30, 15, 0.8);
+  border: 1px solid rgba(200, 168, 78, 0.3);
+  border-radius: 8px;
+  padding: 10px 14px;
+  min-width: 140px;
+  backdrop-filter: blur(8px);
+  z-index: 10;
+}
+.tts-player {
+  font-size: 13px;
+  padding: 2px 0;
+  font-weight: 500;
+}
+
+.tts-name {
+  position: fixed;
+  top: 12px;
+  right: 170px;
+  background: rgba(10, 30, 15, 0.8);
+  border: 1px solid rgba(200, 168, 78, 0.4);
+  border-radius: 6px;
+  padding: 6px 12px;
+  color: #c8a84e;
+  font-family: inherit;
+  font-size: 13px;
+  width: 120px;
+  outline: none;
+  z-index: 10;
+}
+.tts-name:focus { border-color: #c8a84e; }
+
+.tts-chat {
+  position: fixed;
+  bottom: 44px;
+  left: 12px;
+  width: 320px;
+  max-height: 200px;
+  overflow-y: auto;
+  z-index: 10;
+}
+.tts-chat-msg {
+  font-size: 12px;
+  color: #f5ead6;
+  padding: 2px 8px;
+  background: rgba(10, 30, 15, 0.6);
+  border-radius: 3px;
+  margin-bottom: 2px;
+}
+
+.tts-chat-input {
+  position: fixed;
+  bottom: 12px;
+  left: 12px;
+  width: 320px;
+  background: rgba(10, 30, 15, 0.8);
+  border: 1px solid rgba(200, 168, 78, 0.3);
+  border-radius: 6px;
+  padding: 8px 12px;
+  color: #f5ead6;
+  font-family: inherit;
+  font-size: 13px;
+  outline: none;
+  z-index: 10;
+}
+.tts-chat-input:focus { border-color: #c8a84e; }
+
+.tts-workshop-panel {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(10, 30, 15, 0.95);
+  border: 1px solid rgba(200, 168, 78, 0.5);
+  border-radius: 12px;
+  padding: 24px;
+  min-width: 400px;
+  backdrop-filter: blur(12px);
+  z-index: 100;
+}
+.tts-workshop-title {
+  color: #c8a84e;
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+.tts-workshop-input {
+  width: 100%;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(200, 168, 78, 0.3);
+  border-radius: 6px;
+  padding: 10px 14px;
+  color: #f5ead6;
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+  margin-bottom: 12px;
+}
+.tts-workshop-input:focus { border-color: #c8a84e; }
+.tts-workshop-input::placeholder { color: rgba(245, 234, 214, 0.4); }
+.tts-workshop-btns {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.tts-workshop-status {
+  color: rgba(245, 234, 214, 0.7);
+  font-size: 12px;
+  min-height: 18px;
+}
