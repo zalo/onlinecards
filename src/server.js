@@ -1,9 +1,9 @@
 // @ts-check
-/** @typedef {import("partykit/server").Room} Room */
-/** @typedef {import("partykit/server").Server} Server */
-/** @typedef {import("partykit/server").Connection} Connection */
-/** @typedef {import("partykit/server").ConnectionContext} ConnectionContext */
+/** @typedef {import("partyserver").Connection} Connection */
+/** @typedef {import("partyserver").ConnectionContext} ConnectionContext */
 
+import { Server, getServerByName, routePartykitRequest } from 'partyserver';
+import { asWebEnvironment } from './web-env.js';
 import PhysXInit from '../assets/physx/physx-js-webidl.mjs';
 import physxWasm from '../assets/physx/physx-js-webidl.wasm';
 import { encode } from '@msgpack/msgpack';
@@ -16,11 +16,13 @@ const HAND_Z = 1.0;           // z boundary: above this = hand
 const DECK_X = -1.2, DECK_Z = -1.5;
 const GRAB_Y = 0.5;           // hover height = half card width
 
-/** @implements {Server} */
-class PartyServer {
-  /** @param {Room} room */
-  constructor(room) {
-    this.room = room;
+export class Main extends Server {
+  // Game state, PhysX and the update loop live in memory, so never hibernate.
+  static options = { hibernate: false };
+
+  /** @param {DurableObjectState} ctx @param {any} env */
+  constructor(ctx, env) {
+    super(ctx, env);
     this.suits  = ["CLUB", "SPADE", "HEART", "DIAMOND"];
     this.values = ["2","3","4","5","6","7","8","9","10","11-JACK","12-QUEEN","13-KING","1"];
     this.playerColors = ["#FF0000","#0000FF","#FFFF00","#FF00FF","#00FFFF","#FF8000","#FF0080","#8000FF","#0080FF","#80FF00","#00FF80","#FF8080","#8080FF","#FF80FF","#80FFFF","#FFFF80","#FF80FF"];
@@ -53,13 +55,13 @@ class PartyServer {
   // ── PhysX Initialization ──────────────────────────────────────────
 
   async initPhysX() {
-    this.px = await PhysXInit({
+    this.px = await asWebEnvironment(() => PhysXInit({
       instantiateWasm: (/** @type {any} */ imports, /** @type {any} */ callback) => {
         const instance = new WebAssembly.Instance(physxWasm, imports);
         callback(instance);
         return instance.exports;
       }
-    });
+    }));
 
     let version = this.px.PHYSICS_VERSION;
     let allocator = new this.px.PxDefaultAllocator();
@@ -266,7 +268,7 @@ class PartyServer {
 
   /** @param {any} msg */
   packAndBroadcast(msg) {
-    this.room.broadcast(encode(msg));
+    this.broadcast(encode(msg));
   }
 
   // ── Grab / Move / Release (D6 joints) ────────────────────────────
@@ -841,8 +843,8 @@ class PartyServer {
 
   // ── Message dispatch ──────────────────────────────────────────────
 
-  /** @param {string | ArrayBuffer} message @param {Connection} sender */
-  onMessage(message, sender) {
+  /** @param {Connection} sender @param {string | ArrayBuffer | ArrayBufferView} message */
+  onMessage(sender, message) {
     if (typeof message !== 'string' || !message.startsWith("{")) return;
     let data = JSON.parse(message);
     switch (data.type) {
@@ -899,4 +901,21 @@ class PartyServer {
   }
 }
 
-export default PartyServer;
+export default {
+  /**
+   * Static assets in `public/` are served before the Worker runs. Everything
+   * else lands here: `/parties/main/<room>` (what PartySocket connects to) and
+   * the PartyKit-style alias `/party/<room>` both route to the room's
+   * Durable Object.
+   * @param {Request} request @param {any} env
+   */
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const match = url.pathname.match(/^\/party\/([^/]+)\/?$/);
+    if (match) {
+      const stub = await getServerByName(env.Main, decodeURIComponent(match[1]));
+      return stub.fetch(request);
+    }
+    return (await routePartykitRequest(request, env)) || new Response("Not found", { status: 404 });
+  },
+};

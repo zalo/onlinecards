@@ -4,14 +4,19 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Multiplayer card game table built on [PartyKit](https://partykit.io/). Players connect via WebSocket to shared rooms and can drag, flip, deal, and sort cards on a virtual table. Optimized for mobile touch input.
+Multiplayer card game table built on [PartyServer](https://github.com/cloudflare/partykit/tree/main/packages/partyserver) (Cloudflare Workers + Durable Objects, deployed with Wrangler; migrated from the defunct hosted PartyKit platform). Players connect via WebSocket to shared rooms and can drag, flip, deal, and sort cards on a virtual table. Optimized for mobile touch input.
 
-Live at: https://onlinecards.zalo.partykit.dev
+The old PartyKit deployment (https://onlinecards.zalo.partykit.dev) no longer resolves.
 
 ## Commands
 
-- `npm run dev` — Start dev server with live reload (PartyKit dev mode)
-- `npm run deploy` — Deploy to PartyKit cloud
+- `npm run dev` — `wrangler dev` for the card table (`wrangler.jsonc`) on http://localhost:8805
+- `npm run deploy` — `wrangler deploy` the card table to Cloudflare Workers
+- `npm run dev:tts` — `wrangler dev --config wrangler.tts.jsonc` for the TTS app (`src/tts/`) on http://localhost:8815 (page: `/tts.html`)
+- `npm run deploy:tts` — `wrangler deploy --config wrangler.tts.jsonc`
+- `npm run build:client` / `npm run build:client:tts` — esbuild the browser client to `public/dist/client.{js,css}`. Wrangler runs these automatically (`build.command` in each config) before dev/deploy and on changes under `src/`. Both apps write the same output files, so run only one dev server at a time.
+
+Workers notes: each room is a `Main` Durable Object (`extends Server` from `partyserver`, `hibernate: false`). The binding must stay named `Main` because clients connect to `/parties/main/<room>` (`/party/<room>` is also routed). PhysX is an Emscripten module and must be created through `asWebEnvironment` (`src/web-env.js`), since workerd exposes `process.versions.node`. `onMessage` is `(connection, message)` in partyserver (PartyKit had the arguments the other way round).
 
 No test runner or linter is configured.
 
@@ -19,7 +24,7 @@ No test runner or linter is configured.
 
 Client-server model over WebSockets. Three source files carry all logic:
 
-- **`src/server.js`** — `PartyServer` class. Owns authoritative game state (deck, players, card positions/visibility). Broadcasts at 30Hz with a hybrid update strategy: full state every 30 frames, partial (dirty-flagged) updates otherwise. Handles all message types from clients.
+- **`src/server.js`** — `Main` class (partyserver `Server`) plus the Worker `fetch` entry point. Owns authoritative game state (deck, players, card positions/visibility). Broadcasts at 30Hz with a hybrid update strategy: full state every 30 frames, partial (dirty-flagged) updates otherwise. Handles all message types from clients.
 - **`src/client.js`** — `CardGame` class. Renders cards/cursors/UI as DOM elements on a fixed 380×500 viewport. Manages pointer input (drag, double-tap flip, selection box). Interpolates positions with exponential decay smoothing. Sends cursor/card/selection messages to server.
 - **`src/lap.js`** — Jonker-Volgenant Linear Assignment Problem solver. Used to optimally sort cards in a player's hand, minimizing total movement distance.
 

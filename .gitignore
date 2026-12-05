@@ -167,4 +167,9 @@ dist
 .pnp.\*
 
 .partykit
+.wrangler/
 .DS_Store
+
+# Local dev certificates and browser automation output
+.certs/
+.playwright-mcp/

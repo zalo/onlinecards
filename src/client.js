@@ -1,5 +1,4 @@
 /* eslint-env browser */
-/* global PARTYKIT_HOST */
 
 // @ts-check
 import * as THREE from 'three';
@@ -25,8 +24,8 @@ class CardGame3D {
 
     /** @type {PartySocket} */
     this.conn = new PartySocket({
-      // @ts-expect-error PARTYKIT_HOST is a global string injected by PartyKit
-      host: PARTYKIT_HOST,
+      // The Worker serves both this page and the WebSocket endpoint.
+      host: window.location.host,
       room: this.curRoom,
     });
     this.conn.binaryType = 'arraybuffer';
